@@ -4,6 +4,7 @@ from pymongo import MongoClient
 from pymongo.errors import ConfigurationError
 from flask_bcrypt import Bcrypt
 from bson.objectid import ObjectId
+from bson.errors import InvalidId
 from datetime import datetime
 from dotenv import load_dotenv
 
@@ -35,6 +36,19 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "giri")
 def health():
     return {"status": "ok"}, 200
 
+
+@app.route('/favicon.ico')
+def favicon():
+    return '', 204
+
+
+def parse_object_id(value):
+    try:
+        return ObjectId(value)
+    except (InvalidId, TypeError):
+        return None
+
+
 # ===== Redirect root to login =====
 @app.route('/')
 def home():
@@ -44,14 +58,22 @@ def home():
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
     if request.method == 'POST':
-        name = request.form['name']
-        phone = request.form['phone']
-        email = request.form['email']
-        password = bcrypt.generate_password_hash(request.form['password']).decode('utf-8')
-        gender = request.form['gender']
+        name = request.form.get('name', '').strip()
+        phone = request.form.get('phone', '').strip()
+        email = request.form.get('email', '').strip()
+        raw_password = request.form.get('password', '')
+        gender = request.form.get('gender', '').strip()
 
-        if users.find_one({'email': email}):
-            return "Email already exists!"
+        if not name or not phone or not raw_password or not gender:
+            return render_template('user/signup.html', error="Please fill in all required fields."), 400
+
+        if users.find_one({'phone': phone}):
+            return render_template('user/signup.html', error="Phone number is already registered!"), 400
+
+        if email and users.find_one({'email': email}):
+            return render_template('user/signup.html', error="Email already exists!"), 400
+
+        password = bcrypt.generate_password_hash(raw_password).decode('utf-8')
 
         users.insert_one({
             'name': name,
@@ -68,14 +90,14 @@ def signup():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        phone = request.form['phone']
-        password = request.form['password']
+        phone = request.form.get('phone', '').strip()
+        password = request.form.get('password', '')
         user = users.find_one({'phone': phone})
 
         if user and bcrypt.check_password_hash(user['password'], password):
             session['user'] = str(user['_id'])
             return redirect('/dashboard')
-        return "Invalid phone number or password!"
+        return render_template('user/login.html', error="Invalid phone number or password!"), 401
 
     return render_template('user/login.html')
 
@@ -90,9 +112,13 @@ def logout():
 def dashboard():
     if 'user' not in session:
         return redirect('/login')
-    
+
     user_id = session['user']
-    user = db.users.find_one({'_id': ObjectId(user_id)})
+    oid = parse_object_id(user_id)
+    user = db.users.find_one({'_id': oid}) if oid else None
+    if not user:
+        session.pop('user', None)
+        return redirect('/login')
 
     # Get all complaints for this user
     complaints = list(db.complaints.find({'user_id': user_id}).sort('_id', -1))
@@ -110,16 +136,17 @@ def submit_complaint():
     if 'user' not in session:
         return redirect('/login')
 
-    complaint_type = request.form['type']
+    complaint_type = request.form.get('type', '').strip()
     if complaint_type == "Other":
-        complaint_type = request.form.get('other_type')
+        other_type = request.form.get('other_type', '').strip()
+        complaint_type = other_type if other_type else "Other"
 
     complaint_data = {
         'user_id': session['user'],
-        'name': request.form['name'],
-        'mobile': request.form['mobile'],
-        'age': request.form['age'],
-        'email': request.form['email'],
+        'name': request.form.get('name', '').strip(),
+        'mobile': request.form.get('mobile', '').strip(),
+        'age': request.form.get('age', '').strip(),
+        'email': request.form.get('email', '').strip(),
         'type': complaint_type,
         'date': datetime.now().strftime("%Y-%m-%d"),
         'time': datetime.now().strftime("%H:%M:%S"),
@@ -128,7 +155,7 @@ def submit_complaint():
 
     result = db.complaints.insert_one(complaint_data)
 
-    # redirect to bill page
+    # redirect to receipt page
     return redirect(f"/complaint_receipt/{result.inserted_id}")
 
 @app.route('/complaint_receipt/<complaint_id>')
@@ -136,10 +163,14 @@ def complaint_receipt(complaint_id):
     if 'user' not in session:
         return redirect('/login')
 
-    complaint = db.complaints.find_one({'_id': ObjectId(complaint_id)})
+    oid = parse_object_id(complaint_id)
+    if not oid:
+        return "Complaint not found", 404
+
+    complaint = db.complaints.find_one({'_id': oid, 'user_id': session['user']})
 
     if not complaint:
-        return "Complaint not found"
+        return "Complaint not found", 404
 
     complaint['_id'] = str(complaint['_id'])
     return render_template('user/complaint_receipt.html', complaint=complaint)
@@ -156,6 +187,8 @@ def complaint_history():
 
     for c in complaints:
         c['_id'] = str(c['_id'])
+        if 'status' not in c:
+            c['status'] = 'Pending'
 
     return render_template(
         'user/complaint_history.html',
@@ -167,15 +200,14 @@ def complaint_history():
 @app.route('/admin', methods=['GET', 'POST'])
 def admin_login():
     if request.method == 'POST':
-        username = request.form['username']
-        password = request.form['password']
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
 
         # Admin credentials from environment variables (with local defaults)
         if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
             session['admin'] = True
             return redirect('/admin_dashboard')
-        else:
-            return "Invalid admin credentials!"
+        return render_template('admin/login.html', error="Invalid admin credentials!"), 401
 
     return render_template('admin/login.html')
 
@@ -199,11 +231,19 @@ def admin_complaint_solved(complaint_id):
     if 'admin' not in session:
         return redirect('/admin')
 
+    oid = parse_object_id(complaint_id)
+    if not oid:
+        return "Complaint not found", 404
+
+    complaint = db.complaints.find_one({'_id': oid})
+    if not complaint:
+        return "Complaint not found", 404
+
     db.complaints.update_one(
-        {'_id': ObjectId(complaint_id)},
+        {'_id': oid},
         {'$set': {'status': 'Solved'}}
     )
-    complaint = db.complaints.find_one({'_id': ObjectId(complaint_id)})
+    complaint['status'] = 'Solved'
     complaint['_id'] = str(complaint['_id'])
     return render_template('admin/complaint_receipt.html', complaint=complaint)
 
@@ -224,10 +264,16 @@ def admin_mark_solved(complaint_id):
     if 'admin' not in session:
         return redirect('/admin')
 
-    db.complaints.update_one(
-        {'_id': ObjectId(complaint_id)},
+    oid = parse_object_id(complaint_id)
+    if not oid:
+        return "Complaint not found", 404
+
+    result = db.complaints.update_one(
+        {'_id': oid},
         {'$set': {'status': 'Solved'}}
     )
+    if result.matched_count == 0:
+        return "Complaint not found", 404
 
     # After solving → go to solved page
     return redirect('/admin_solved')

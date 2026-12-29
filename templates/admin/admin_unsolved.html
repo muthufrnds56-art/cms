@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Unsolved Complaints</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -56,7 +57,7 @@ button:hover{background:#e55b4f;}
         <p><b>Name:</b> {{ c.name }}</p>
         <p><b>Phone:</b> {{ c.mobile }}</p>
         <p><b>Email:</b> {{ c.email }}</p>
-        <p><small>{{ c.date }}</small></p>
+        <p><small>{{ c.date }}{% if c.time %} {{ c.time }}{% endif %}</small></p>
         <a href="{{ url_for('admin_complaint_solved', complaint_id=c._id) }}"><button>Mark as Solved</button></a>
       </div>
     {% endfor %}

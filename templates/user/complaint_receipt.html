@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Complaint Receipt</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -128,7 +129,7 @@ nav a:hover{color:#ffb347;}
     <div class="detail-row"><b>Complaint Type:</b><span>{{ complaint.type }}</span></div>
     <div class="detail-row"><b>Date:</b><span>{{ complaint.date }}</span></div>
     <div class="detail-row"><b>Time:</b><span>{{ complaint.time }}</span></div>
-    <div class="detail-row"><b>Status:</b><span class="status">{{ complaint.status }}</span></div>
+    <div class="detail-row"><b>Status:</b><span class="status" style="color: {{ '#0f0' if complaint.status == 'Solved' else '#ff4b4b' }};">{{ complaint.status }}</span></div>
 
     <p style="text-align:center;margin-top:20px;color:#ccc;">Please save this reference ID for tracking your complaint.</p>
   </div>

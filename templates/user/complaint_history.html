@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Complaint History</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -162,16 +163,20 @@ h2.page-title{
       <i class="fa-solid fa-circle-exclamation"></i>
       <span><b>{{ c.type }}</b> Complaint</span>
     </div>
+    <p><b>Reference ID:</b> {{ c._id }}</p>
     <p><b>Name:</b> {{ c.name }}</p>
     <p><b>Mobile:</b> {{ c.mobile }}</p>
     <p><b>Age:</b> {{ c.age }}</p>
     <p><b>Email:</b> {{ c.email }}</p>
+    <p><b>Status:</b>
+      {% if c.status == 'Solved' %}
+      <span style="color:#0f0;font-weight:bold;">Solved</span>
+      {% else %}
+      <span style="color:#ff4b4b;font-weight:bold;">{{ c.status or 'Pending' }}</span>
+      {% endif %}
+    </p>
 
-    {% if c.other_text %}
-    <p><b>Details:</b> {{ c.other_text }}</p>
-    {% endif %}
-
-    <p><small>{{ c.date }}</small></p>
+    <p><small>{{ c.date }}{% if c.time %} {{ c.time }}{% endif %}</small></p>
   </div>
   {% else %}
   <p class="no-complaints">No complaints found.</p>

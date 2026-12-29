@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -69,13 +70,13 @@ button:hover{background:#e55b4f;}
         <p><b>Name:</b> {{ c.name }}</p>
         <p><b>Phone:</b> {{ c.mobile }}</p>
         <p><b>Email:</b> {{ c.email }}</p>
-        <p><small>{{ c.date }}</small></p>
+        <p><small>{{ c.date }}{% if c.time %} {{ c.time }}{% endif %}</small></p>
 
         {% if c.status != 'Solved' %}
-       <a href="{{ url_for('admin_mark_solved', complaint_id=c._id) }}">
-  <button>Mark as Solved</button>
-</a>
-
+        <a href="{{ url_for('admin_mark_solved', complaint_id=c._id) }}">
+          <button type="button">Mark as Solved</button>
+        </a>
+        {% else %}
         <span style="color:#0f0;font-weight:bold;">Solved</span>
         {% endif %}
       </div>

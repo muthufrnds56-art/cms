@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>User Dashboard</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -302,7 +303,7 @@ footer{
 </div>
 
       <div class="input-field" id="otherBox" style="display:none;">
-        <input type="text" name="other_type">
+        <input type="text" name="other_type" id="other_type">
         <label>Specify Other Type</label>
       </div>
 
@@ -314,7 +315,7 @@ footer{
   <div class="card" id="contact-footer">
     <h2>Contact Information</h2>
     <div class="contact-row"><i class="fa-solid fa-phone"></i><b>Phone :</b><span>+91 98765 43210</span><span>+91 91234 56789</span></div>
-    <div class="contact-row"><i class="fa-solid fa-envelope"></i><b>Email :</b><span>support@govcomplaints.in</span><span>helpdesk@govcomplaints.in</span></div>
+    <div class="contact-row"><i class="fa-solid fa-envelope"></i><b>Email :</b><span>support@cms.gov.in</span><span>helpdesk@cms.gov.in</span></div>
     <div class="contact-row"><i class="fa-solid fa-location-dot"></i><b>Address :</b><span>Bengaluru, Karnataka</span><span>Mumbai, Maharashtra</span></div>
     <div class="contact-row"><i class="fa-brands fa-instagram"></i><b>Instagram :</b><span>@GovComplaints</span></div>
     <div class="contact-row"><i class="fa-brands fa-facebook"></i><b>Facebook :</b><span>Gov Complaints India</span></div>
@@ -355,7 +356,11 @@ footer{
 function toggleOtherField(){
   const type = document.getElementById("type").value;
   const otherBox = document.getElementById("otherBox");
-  otherBox.style.display = (type === "Other") ? "block" : "none";
+  const otherInput = document.getElementById("other_type");
+  const show = (type === "Other");
+  otherBox.style.display = show ? "block" : "none";
+  otherInput.required = show;
+  if (!show) otherInput.value = "";
 }
 </script>
 
