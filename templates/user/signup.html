@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),
+    url("https://images.unsplash.com/photo-1589994965851-a8f479c573a9");
+  background-size:cover;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+}
+.card{
+  background:rgba(117,112,112,.62);
+  padding:30px;
+  width:100%;
+  max-width:400px;
+  border-radius:12px;
+}
+h2{text-align:center;margin-bottom:15px}
+input,button{
+  width:100%;
+  padding:10px;
+  margin-bottom:12px;
+  border-radius:6px;
+  border:none;
+}
+.gender{
+  display:flex;
+  justify-content:space-around;
+  margin-bottom:12px;
+}
+button{
+  background:#c82333;
+  color:#fff;
+  cursor:pointer;
+}
+button:hover{background:darkred}
+p{text-align:center}
+a{color:#fff;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Sign Up</h2>
+
+  <form action="{{ url_for('signup') }}" method="POST">
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="tel" name="phone" placeholder="Mobile Number" required>
+    <input type="email" name="email" placeholder="Email (Optional)">
+    <input type="password" name="password" placeholder="Password" required>
+
+    <div class="gender">
+      <label><input type="radio" name="gender" value="Male" required> Male</label>
+      <label><input type="radio" name="gender" value="Female"> Female</label>
+      <label><input type="radio" name="gender" value="Other"> Other</label>
+    </div>
+
+    <button type="submit">Sign Up</button>
+  </form>
+
+  <p>Already have an account?
+    <a href="{{ url_for('login') }}">Login</a>
+  </p>
+</div>
+
+</body>
+</html>

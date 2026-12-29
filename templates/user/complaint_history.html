@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Complaint History</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ===== GLOBAL ===== */
+* {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',Arial,sans-serif;}
+body {
+  min-height:100vh;
+  background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)),
+              url("https://images.unsplash.com/photo-1589994965851-a8f479c573a9");
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  padding-bottom: 70px;
+}
+
+/* ===== HEADER ===== */
+header{
+  position: fixed;
+  top:0;
+  width:100%;
+  padding:15px 40px;
+  background: rgba(63,62,62,0.45);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+}
+nav{
+  display:flex;
+  justify-content:flex-end;
+  gap:35px;
+}
+nav a{
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+  transition: color .3s;
+}
+nav a:hover{color:#ff4b4b;}
+
+/* ===== WRAPPER ===== */
+.wrapper{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:25px;
+  max-width:750px;
+  margin:100px auto 40px;
+  padding:0 10px;
+}
+
+/* ===== PAGE TITLE ===== */
+h2.page-title{
+  text-align:center;
+  margin-bottom:20px;
+  font-size:2rem;
+  font-weight:700;
+  background: linear-gradient(90deg,#ff4b4b,#c82333);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ===== COMPLAINT CARD ===== */
+.card{
+  position: relative;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  border-radius:20px;
+  padding:25px 30px;
+  width:100%;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.card:hover{
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+}
+
+/* ===== CARD HEADER ===== */
+.card-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:15px;
+}
+.card-header i{
+  font-size:1.4rem;
+  color:#ff4b4b;
+}
+
+/* ===== CARD CONTENT ===== */
+.card p{
+  margin-bottom:10px;
+  line-height:1.5;
+}
+.card p b{
+  color:#ffb3b3;
+}
+
+/* DATE */
+.card p small{
+  color:#ccc;
+  font-size:0.85rem;
+}
+
+/* NO COMPLAINT MESSAGE */
+.no-complaints{
+  text-align:center;
+  font-size:1.1rem;
+  color:#ccc;
+  margin-top:30px;
+}
+
+/* ===== FOOTER SCROLL ===== */
+.footer-bar{
+  position: fixed;
+  bottom:0;
+  width:100%;
+  height:52px;
+  background: rgba(117,112,112,0.62);
+  color:#ffffff;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  z-index:999;
+  font-size:1.05rem;
+  font-weight:600;
+  backdrop-filter: blur(4px);
+}
+.footer-scroll{
+  white-space: nowrap;
+  display:inline-block;
+  animation: scroll-left 20s linear infinite;
+}
+.footer-scroll span{margin-right:90px;}
+@keyframes scroll-left{
+  from { transform: translateX(100%); }
+  to   { transform: translateX(-100%); }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <nav>
+    <a href="/dashboard">Dashboard</a>
+    
+    <a href="/logout">Logout</a>
+  </nav>
+</header>
+
+<div class="wrapper">
+
+  <h2 class="page-title">Complaint History</h2>
+
+  {% for c in complaints %}
+  <div class="card">
+    <div class="card-header">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span><b>{{ c.type }}</b> Complaint</span>
+    </div>
+    <p><b>Name:</b> {{ c.name }}</p>
+    <p><b>Mobile:</b> {{ c.mobile }}</p>
+    <p><b>Age:</b> {{ c.age }}</p>
+    <p><b>Email:</b> {{ c.email }}</p>
+
+    {% if c.other_text %}
+    <p><b>Details:</b> {{ c.other_text }}</p>
+    {% endif %}
+
+    <p><small>{{ c.date }}</small></p>
+  </div>
+  {% else %}
+  <p class="no-complaints">No complaints found.</p>
+  {% endfor %}
+
+</div>
+
+<div class="footer-bar">
+  <div class="footer-scroll">
+    <span>📞 +91 98765 43210</span>
+    <span>📞 +91 91234 56789</span>
+    <span>📧 support@cms.gov.in</span>
+    <span>🏢 Bengaluru Office, Karnataka – 560001</span>
+    <span>🏢 Mumbai Office, Maharashtra – 400001</span>
+  </div>
+</div>
+
+</body>
+</html>
