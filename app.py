@@ -79,6 +79,12 @@ def login():
 
     return render_template('user/login.html')
 
+# ===== User Logout =====
+@app.route('/logout')
+def logout():
+    session.pop('user', None)
+    return redirect('/login')
+
 # ===== Dashboard =====
 @app.route('/dashboard')
 def dashboard():
